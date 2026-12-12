@@ -46,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T07:47:02+00:00",
       "reason": "promoted: gate=PASS"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T07:47:52+00:00",
+      "reason": "override-promoted: gate=FAIL, override=emergency-promotion-v1 (INC-2601)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T07:48:04+00:00",
+      "reason": "rollback: Regression nang: json_valid 0%, score 0% tren production v3 do max_tokens 40 cat JSON; quay lai v2 (INC-2601)"
     }
   ]
 }
