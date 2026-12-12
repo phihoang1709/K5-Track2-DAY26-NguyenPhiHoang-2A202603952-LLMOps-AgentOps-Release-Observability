@@ -6,7 +6,7 @@
 
 - Họ tên: Nguyễn Phi Hoàng
 - MSSV (trùng `student.yaml`): 2A202603952
-- Email: [ĐIỀN email của bạn]
+- Email: phih5066@gmail.com
 - Link repository: https://github.com/phihoang1709/K5-Track2-DAY26-NguyenPhiHoang-2A202603952-LLMOps-AgentOps-Release-Observability
 - Dataset version (in ra khi chạy `eval`): ds-13caef441e (bộ thường), ds-4c9e72738b (bộ mùa cao điểm, B2)
 - Hệ điều hành / Python: Windows 11 / Python 3.15.2
@@ -48,7 +48,7 @@
 
 - Đánh đổi cost/latency so với giới hạn policy: prompt dài hơn nên cost/item tăng 29% ($0.000065 → $0.000084, ratio 1.29 <= 2.0) và p95 tăng 4.8% (ratio 1.05 <= 1.3) — cả hai thấp hơn nhiều giới hạn trong `policy.yaml`; đổi 22 điểm score thì rẻ.
 - Release `paused` và `promoted`: `release --judge-timeout 0.3` → **PAUSED**, release `rel-90b1551611` (judge chỉ chấm 12/20, coverage 60% < 90% → INCONCLUSIVE); `release` (đủ timeout) → **PROMOTED**, release `rel-b509597550`, evidence `submission/reports/rel-90b1551611-*.json` và `rel-b509597550-*.json`.
-- Link PR có check `eval-gate` xanh: [ĐIỀN link PR cp4-v2 sau khi mở + ảnh check xanh vào `submission/evidence/`]
+- Link PR có check `eval-gate` xanh: https://github.com/phihoang1709/K5-Track2-DAY26-NguyenPhiHoang-2A202603952-LLMOps-AgentOps-Release-Observability/pull/1 (đã merge; ảnh `submission/evidence/pr-check-green-v2.png`)
 - So sánh trace v1 và v2 trên cùng một ticket: T012 — v1 trace `abd0c7182a82199916d083dd21b71d2b` trả `"priority": "P3"` (sai); v2 trace `05d012af83989059d42431bee8a7355a` trả `"priority": "P1"` (đúng — hàng 1.200.000 đ hỏng mạch).
 
 ## 6. CP5 — Báo cáo sự cố hotfix
@@ -68,7 +68,7 @@
 - **Override:** reason "Sales ép lên trong tối nay trước khi kịp sửa hotfix; chấp nhận rủi ro tạm thời để đối thoả khách hàng", ticket `INC-2601`. Override nên được kiểm soát: (1) chỉ một số đường override có tên nằm sẵn trong policy (`emergency-promotion-v1`), không override "tự do"; (2) bắt buộc reason + ticket như lab đã làm — audit `rel-8323faea43` lưu đủ cả hai; (3) cần second approver (ví dụ on-call manager xác nhận ticket INC) và auto-rollback khi metric production phá ngưỡng trong N phút sau override; (4) override phải hết hạn (time-boxed) và ghi vào lịch审视 buổi sáng hôm sau.
 - **Rollback:** `python src/run.py rollback --to-version 2 --reason "..." --ticket INC-2601` → hoàn tất trong **dưới 1 giây** (không chạy eval, không build, không deploy lại). Nhanh hơn rollback code vì chỉ **dời một con trỏ nhãn** trong `registry.json` về version đã có sẵn: bundle v2 vẫn nguyên vẹn, không cần tái tạo artifact; mọi trace mới của production lại mang version v2 ngay lượt gọi sau.
 - **Phòng ngừa:** (1) thêm check bắt buộc về `finish_reason` (có "length" → FAIL ngay) — vì json_valid là triệu chứng, finish_reason là nguyên nhân; (2) PR block: quy trình sales không được phép đổi params "tinh chỉnh chi phí" mà không qua gate (chính v3-hotfix lọt qua vì không ai chạy CI trước khi nhắn 23h); (3) hotfix tối thiểu phải chạy `ci` local trước khi gửi review; (4) cảnh báo Langfuse khi json_valid của production < 90% trong 10 phút.
-- Link PR có check `eval-gate` đỏ: [ĐIỀN link PR cp5-hotfix sau khi mở + ảnh check đỏ vào `submission/evidence/`; PR không merge]
+- Link PR có check `eval-gate` đỏ: https://github.com/phihoang1709/K5-Track2-DAY26-NguyenPhiHoang-2A202603952-LLMOps-AgentOps-Release-Observability/pull/2 (đã đóng, KHÔNG merge; ảnh `submission/evidence/pr-check-red-v3-hotfix.png`)
 
 ## 7. Bonus
 
