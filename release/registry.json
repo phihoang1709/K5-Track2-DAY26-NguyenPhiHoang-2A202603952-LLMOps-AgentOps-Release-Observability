@@ -18,6 +18,15 @@
       "commit_message": "v2: thêm luật priority rõ ràng cho P1/P2/P3, luật escalate khiếu nại và ví dụ mẫu — nhắm field yếu nhất tìm thấy ở CP2 (priority 55%).",
       "created_at": "2026-12-12T07:46:51+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:1ef8cabd520c07e5",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Giảm chi phí output token theo yêu cầu tài chính",
+      "created_at": "2026-12-12T07:47:22+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
