@@ -60,4 +60,36 @@ def decide(baseline: dict, candidate: dict, policy: dict) -> dict:
     "tụt vài điểm nhưng vẫn trên ngưỡng" (slide §3, eval gate trong thực tế).
     """
     # TODO CP3: hoàn thành hàm này. Dùng hàm check() ở trên để tạo từng check.
-    raise NotImplementedError("TODO CP3: decide")
+    reasons: list[str] = []
+
+    # Luật 1: bằng chứng cho CẢ baseline và candidate — thiếu bất kỳ điều nào -> INCONCLUSIVE.
+    for side, m in (("baseline", baseline), ("candidate", candidate)):
+        missing = [k for k in REQUIRED_METRICS if k not in m or m[k] is None]
+        for k in missing:
+            reasons.append(f"{side} thiếu metric '{k}'")
+        if "n" in m and m["n"] is not None and m["n"] < policy["min_samples"]:
+            reasons.append(f"{side} n={m['n']} < min_samples={policy['min_samples']} (chưa đủ mẫu)")
+        if "judge_coverage" in m and m["judge_coverage"] is not None and m["judge_coverage"] < policy["min_judge_coverage"]:
+            reasons.append(f"{side} judge_coverage={m['judge_coverage']} < min_judge_coverage={policy['min_judge_coverage']}")
+    for key in ("p95_latency_ms", "cost_per_item_usd"):
+        if key in baseline and baseline[key] is not None and baseline[key] <= 0:
+            reasons.append(f"baseline {key} phải > 0 để tính được tỉ lệ")
+
+    if reasons:
+        return {"decision": "INCONCLUSIVE", "policy_version": policy["policy_version"], "checks": [], "reasons": reasons}
+
+    # Luật 2: đủ bằng chứng -> tính Đủ 5 check theo thứ tự QUALITY_CHECKS.
+    abs_, rel = policy["absolute"], policy["relative"]
+    checks = [
+        check("json_valid_rate", candidate["json_valid_rate"], ">=", abs_["json_valid_rate_min"]),
+        check("tool_error_rate", candidate["tool_error_rate"], "<=", abs_["tool_error_rate_max"]),
+        check("score_drop", baseline["score"] - candidate["score"], "<=", rel["score_drop_max"]),
+        check("p95_latency_ratio", candidate["p95_latency_ms"] / baseline["p95_latency_ms"], "<=", rel["p95_latency_ratio_max"]),
+        check("cost_ratio", candidate["cost_per_item_usd"] / baseline["cost_per_item_usd"], "<=", rel["cost_ratio_max"]),
+    ]
+
+    # Luật 3: check hỏng -> FAIL (mỗi check một dòng reason), ngược lại PASS.
+    reasons = [f"{c['name']} không đạt: value={c['value']} yêu cầu {c['op']} {c['threshold']}"
+               for c in checks if not c["ok"]]
+    return {"decision": "FAIL" if reasons else "PASS",
+            "policy_version": policy["policy_version"], "checks": checks, "reasons": reasons}
